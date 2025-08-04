@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>冠状动脉状况评估 - 放射影像科</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2c3e50;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            color: #34495e;
+        }
+
+        .header .subtitle {
+            font-size: 16px;
+            color: #7f8c8d;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 20px;
+            height: calc(100vh - 140px);
+            min-height: 600px;
+        }
+
+        .left-section {
+            flex: 1;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .left-section h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .coronary-image {
+            width: 100%;
+            max-width: 350px;
+            height: 400px;
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+            text-align: center;
+            margin-bottom: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .coronary-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><radialGradient id="grad1" cx="50%" cy="50%" r="50%"><stop offset="0%" style="stop-color:rgba(255,255,255,0.3);stop-opacity:1" /><stop offset="100%" style="stop-color:rgba(255,255,255,0.1);stop-opacity:1" /></radialGradient></defs><circle cx="200" cy="200" r="150" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="2"/><path d="M 150 200 Q 200 150 250 200 Q 200 250 150 200" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="3"/><circle cx="180" cy="180" r="8" fill="rgba(255,255,255,0.9)"/><circle cx="220" cy="220" r="6" fill="rgba(255,255,255,0.7)"/></svg>') center/contain no-repeat;
+        }
+
+        .coronary-image .overlay-text {
+            position: relative;
+            z-index: 1;
+            background: rgba(0,0,0,0.5);
+            padding: 10px 15px;
+            border-radius: 5px;
+        }
+
+        .right-section {
+            flex: 2;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .info-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .info-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+
+        .info-card h3 {
+            color: #2c3e50;
+            font-size: 18px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #3498db;
+        }
+
+        .info-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .normal { background: #d5f4e6; color: #27ae60; }
+        .mild { background: #fff3cd; color: #f39c12; }
+        .moderate { background: #f8d7da; color: #e74c3c; }
+        .severe { background: #d1ecf1; color: #17a2b8; }
+
+        .score-card {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .score-card:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .score-card:hover h3 {
+            color: white;
+            border-bottom-color: rgba(255,255,255,0.5);
+        }
+
+        .score-display {
+            font-size: 36px;
+            font-weight: bold;
+            color: #e74c3c;
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 80%;
+            max-width: 800px;
+            position: relative;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            position: absolute;
+            right: 20px;
+            top: 15px;
+        }
+
+        .close:hover {
+            color: #e74c3c;
+        }
+
+        .detail-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .detail-table th,
+        .detail-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .detail-table th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .detail-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .detail-table tr:hover {
+            background-color: #e3f2fd;
+        }
+
+        .patient-info {
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #2c3e50;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .left-section {
+                margin-bottom: 20px;
+            }
+            
+            .right-section {
+                grid-template-columns: 1fr;
+                grid-template-rows: repeat(4, 1fr);
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>冠状动脉状况评估报告</h1>
+        <div class="subtitle">放射影像科 · 专业诊断分析</div>
+    </div>
+
+    <div class="patient-info">
+        <strong>患者信息：</strong> 张某某 · 男 · 58岁 · 检查日期：2025年8月4日 · 检查医师：李主任
+    </div>
+
+    <div class="container">
+        <div class="left-section">
+            <h2>冠状动脉影像</h2>
+            <div class="coronary-image">
+                <div class="overlay-text">
+                    冠状动脉造影图像<br>
+                    <small>高分辨率 CCTA 扫描</small>
+                </div>
+            </div>
+            <div style="text-align: center; color: #7f8c8d; font-size: 14px;">
+                影像获取时间：2025-08-04 14:30<br>
+                影像质量：优秀 · 对比度充分
+            </div>
+        </div>
+
+        <div class="right-section">
+            <div class="info-card">
+                <h3>冠状动脉定位</h3>
+                <div class="info-content">
+                    <div><strong>左前降支 (LAD)：</strong><span class="status-indicator normal">正常</span></div>
+                    <div><strong>左回旋支 (LCX)：</strong><span class="status-indicator mild">轻度狭窄</span></div>
+                    <div><strong>右冠状动脉 (RCA)：</strong><span class="status-indicator moderate">中度狭窄</span></div>
+                    <div style="margin-top: 15px; font-size: 14px; color: #7f8c8d;">
+                        主要病变位置：RCA中段，狭窄约55%
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3>狭窄程度</h3>
+                <div class="info-content">
+                    <div style="margin-bottom: 10px;"><strong>整体评估：</strong><span class="status-indicator moderate">中度风险</span></div>
+                    <div>• LAD近段：<strong>15%</strong> 狭窄</div>
+                    <div>• LCX中段：<strong>35%</strong> 狭窄</div>
+                    <div>• RCA中段：<strong>55%</strong> 狭窄</div>
+                    <div style="margin-top: 15px; font-size: 14px; color: #e74c3c;">
+                        <strong>关注点：</strong>RCA中段需要密切监测
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3>斑块易损程度</h3>
+                <div class="info-content">
+                    <div><strong>斑块类型：</strong>混合性斑块</div>
+                    <div><strong>钙化程度：</strong><span class="status-indicator mild">轻度钙化</span></div>
+                    <div><strong>软斑块：</strong><span class="status-indicator moderate">中等风险</span></div>
+                    <div style="margin-top: 15px;">
+                        <strong>特征分析：</strong>
+                        <div style="font-size: 14px; color: #7f8c8d; margin-top: 5px;">
+                            • 纤维帽厚度：适中<br>
+                            • 脂质核心：中等大小<br>
+                            • 炎症标记：轻度
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-card score-card" onclick="showScoreDetails()">
+                <h3>斑块易损性评分</h3>
+                <div class="info-content">
+                    <div class="score-display">6.8</div>
+                    <div style="text-align: center; margin-bottom: 15px;">
+                        <span class="status-indicator moderate">中等风险</span>
+                    </div>
+                    <div style="text-align: center; font-size: 14px; color: #7f8c8d;">
+                        点击查看详细评分说明
+                    </div>
+                    <div style="margin-top: 10px; font-size: 12px; color: #95a5a6; text-align: center;">
+                        基于最新临床指南评估
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框 -->
+    <div id="scoreModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 style="color: #2c3e50; margin-bottom: 20px;">斑块易损性评分详情</h2>
+            
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                <h3>当前患者评分：<span style="color: #e74c3c;">6.8分</span></h3>
+                <p style="color: #7f8c8d; margin-top: 5px;">评估等级：中等风险 (5-8分区间)</p>
+            </div>
+
+            <table class="detail-table">
+                <thead>
+                    <tr>
+                        <th>评估项目</th>
+                        <th>评分标准</th>
+                        <th>患者情况</th>
+                        <th>得分</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>斑块组成</strong></td>
+                        <td>软斑块(3分)、混合性(2分)、钙化(1分)</td>
+                        <td>混合性斑块为主</td>
+                        <td>2.0</td>
+                    </tr>
+                    <tr>
+                        <td><strong>狭窄程度</strong></td>
+                        <td>≥70%(3分)、50-69%(2分)、30-49%(1分)</td>
+                        <td>RCA中段55%狭窄</td>
+                        <td>2.0</td>
+                    </tr>
+                    <tr>
+                        <td><strong>纤维帽厚度</strong></td>
+                        <td><65μm(2分)、65-100μm(1分)、>100μm(0分)</td>
+                        <td>约85μm，适中厚度</td>
+                        <td>1.0</td>
+                    </tr>
+                    <tr>
+                        <td><strong>炎症反应</strong></td>
+                        <td>重度(2分)、中度(1分)、轻度(0.5分)</td>
+                        <td>轻度炎症反应</td>
+                        <td>0.5</td>
+                    </tr>
+                    <tr>
+                        <td><strong>血流动力学</strong></td>
+                        <td>异常(1.5分)、边界值(1分)、正常(0.5分)</td>
+                        <td>轻度异常</td>
+                        <td>1.0</td>
+                    </tr>
+                    <tr>
+                        <td><strong>临床危险因子</strong></td>
+                        <td>多项(1分)、少数(0.5分)、无明显(0分)</td>
+                        <td>高血压、轻度高脂血症</td>
+                        <td>0.3</td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr style="background: #e3f2fd; font-weight: bold;">
+                        <td colspan="3">总分</td>
+                        <td>6.8</td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <div style="margin-top: 25px; padding: 15px; background: #fff3cd; border-radius: 8px;">
+                <h4 style="color: #856404; margin-bottom: 10px;">临床建议：</h4>
+                <ul style="color: #856404; margin-left: 20px;">
+                    <li>建议3-6个月内复查冠状动脉CTA</li>
+                    <li>加强药物治疗：他汀类药物、抗血小板聚集</li>
+                    <li>严格控制危险因素：血压、血脂、血糖</li>
+                    <li>定期心电图和心肌酶检查</li>
+                    <li>如症状加重，及时就诊评估介入治疗</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showScoreDetails() {
+            document.getElementById('scoreModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('scoreModal').style.display = 'none';
+        }
+
+        // 点击模态框外部关闭
+        window.onclick = function(event) {
+            const modal = document.getElementById('scoreModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // ESC键关闭模态框
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // 添加一些交互效果
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.info-card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-2px)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    if (!this.classList.contains('score-card')) {
+                        this.style.transform = 'translateY(0)';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
